@@ -25,7 +25,7 @@ jobs:
       - name: deps
         run: |
           python3 -m venv "$HOME/.venv"
-          "$HOME/.venv/bin/pip" install --quiet pyyaml "git+https://github.com/flatpak/flatpak-builder-tools#subdirectory=node"
+          "$HOME/.venv/bin/pip" install --quiet "git+https://github.com/flatpak/flatpak-builder-tools#subdirectory=node"
           echo "$HOME/.venv/bin" >> "$GITHUB_PATH"
 
       - name: check for new version and regenerate sources
@@ -45,11 +45,3 @@ jobs:
 
             * upstream version: `${{ steps.update.outputs.version }}`
             * tag: `${{ steps.update.outputs.tag }}`
-
-            <details><summary>libsecret check</summary>
-
-            ```
-            ${{ steps.update.outputs.libsecret_note }}
-            ```
-
-            </details>

@@ -16,6 +16,7 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   - --filesystem=xdg-documents/Publii:create # path to Publii data folder in user's documents
+  - --talk-name=org.freedesktop.secrets # since v48 Publii uses @napi-rs/keyring instead of keytar. it talks over d-bus and has no secret portal backend
   - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
 
 build-options:
@@ -29,24 +30,6 @@ cleanup:
   - /share/man
 
 modules:
-  # libsecret... electron base app already builds libsecret, but removes
-  # /include & /lib/pkgconfig during cleanup. keytar needs them for the
-  # node-gyp build. so, version, sha256 and config-opts are taken 1:1
-  # from the base app and the cleanup is missing here on purpose.
-  - name: libsecret
-    buildsystem: meson
-    config-opts:
-      - -Dmanpage=false
-      - -Dcrypto=libgcrypt # secret portal is only compiled when crypto is on
-      - -Dvapi=false
-      - -Dgtk_doc=false
-      - -Dintrospection=false
-      - -Dbash_completion=disabled
-    sources:
-      - type: archive
-        url: https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz
-        sha256: 6b452e4750590a2b5617adc40026f28d2f4903de15f1250e1d1c40bfd68ed55e
-
   - name: publii
     buildsystem: simple
     subdir: main
@@ -71,15 +54,16 @@ modules:
       - mkdir -p app/dist/css
       - npm run prepare-editor
 
-      # BUILD DIRECTORY: unpacked linux directory with publii own electron-builder config
+      # BUILD DIRECTORY: unpacked linux directory with publii own electron-builder config.
+      # isVerifyChecksum=false: the zip is already verified by flatpak-builder.
       - |
         . ../flatpak-node/electron-builder-arch-args.sh
-        ./node_modules/.bin/electron-builder build $ELECTRON_BUILDER_ARCH_ARGS --linux --dir --config.npmRebuild=false
+        ./node_modules/.bin/electron-builder build $ELECTRON_BUILDER_ARCH_ARGS --linux --dir --config.npmRebuild=false --config.electronDownload.isVerifyChecksum=false
 
       # INSTALL
       - cp -a dist/linux*unpacked /app/main
       - rm -f /app/main/chrome-sandbox # zypak replaces chromium sandbox
-      - rm -f /app/main/LICENSES.chromium.html # no need for 19 mb chromium license
+      - rm -f /app/main/LICENSES.chromium.html # deduplicate
       - install -Dm755 -t /app/bin/ ../publii
       - install -Dm644 ../net.tidycustoms.Publii.desktop /app/share/applications/net.tidycustoms.Publii.desktop
       - install -Dm644 ../net.tidycustoms.Publii.metainfo.xml /app/share/metainfo/net.tidycustoms.Publii.metainfo.xml
