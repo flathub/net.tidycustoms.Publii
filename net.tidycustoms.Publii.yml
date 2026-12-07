@@ -85,13 +85,13 @@ modules:
       # --filesystem=...:create makes flatpak create it first, so both are skipped
       # and publii errors
       - type: patch
-        path: create-missing-data-dirs.patch
+        path: patches/create-missing-data-dirs.patch
         dest: main
 
       # community package: bug reports should land with the packager first, not
       # with upstream, who do not maintain this flatpak.
       - type: patch
-        path: redirect-issue-reports.patch
+        path: patches/redirect-issue-reports.patch
         dest: main
 
       # PUBLII AFTERPACK-HOOK: upstream calls setuid() on the chrome sandbox.
