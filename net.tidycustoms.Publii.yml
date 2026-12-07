@@ -16,7 +16,6 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   - --filesystem=xdg-documents/Publii:create # path to Publii data folder in user's documents
-  - --talk-name=org.freedesktop.secrets # since v48 Publii uses @napi-rs/keyring instead of keytar. it talks over d-bus and has no secret portal backend
   - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
 
 build-options:
@@ -27,9 +26,27 @@ build-options:
 cleanup:
   - /include
   - /lib/pkgconfig
+  - /lib/*.a
   - /share/man
 
 modules:
+  # @napi-rs/keyring has no secret portal so we need to patch and route
+  # through secret-tool, reaching portal via libsecret's file backend.
+  - name: libsecret
+    buildsystem: meson
+    config-opts:
+      - -Ddefault_library=static
+      - -Dcrypto=libgcrypt
+      - -Dmanpage=false
+      - -Dvapi=false
+      - -Dgtk_doc=false
+      - -Dintrospection=false
+      - -Dbash_completion=disabled
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz
+        sha256: 6b452e4750590a2b5617adc40026f28d2f4903de15f1250e1d1c40bfd68ed55e
+
   - name: publii
     buildsystem: simple
     subdir: main
@@ -92,6 +109,12 @@ modules:
       # with upstream, who do not maintain this flatpak.
       - type: patch
         path: patches/redirect-issue-reports.patch
+        dest: main
+
+      # @napi-rs/keyring has no secret portal so we need to patch and route
+      # through secret-tool, reaching portal via libsecret's file backend.
+      - type: patch
+        path: patches/use-secret-portal.patch
         dest: main
 
       # PUBLII AFTERPACK-HOOK: upstream calls setuid() on the chrome sandbox.

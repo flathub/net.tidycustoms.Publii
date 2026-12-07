@@ -88,11 +88,38 @@ def resolve_tag(version, build):
     raise SystemExit('no tag found for %s' % version)
 
 
+def check_password_storage(src):
+    """
+    upstream @napi-rs/keyring has no secret portal so we need to patch and make
+    sure it doesn't break without a notice
+    """
+    wrapper = Path('app/back-end/helpers/password-storage.js')
+    if not (src / wrapper).exists():
+        raise SystemExit('%s is gone, the secret portal patch needs rewriting' % wrapper)
+
+    elsewhere = []
+    for path in sorted((src / 'app').rglob('*')):
+        if path.suffix not in ('.js', '.vue') or 'node_modules' in path.parts:
+            continue
+        rel = path.relative_to(src)
+        if rel == wrapper:
+            continue
+        if '@napi-rs/keyring' in path.read_text(encoding='utf-8', errors='replace'):
+            elsewhere.append('  %s' % rel)
+
+    if elsewhere:
+        raise SystemExit('@napi-rs/keyring is used outside the wrapper, those '
+                         'call sites would bypass the secret portal:\n'
+                         + '\n'.join(elsewhere))
+    print('password storage: still a single wrapper around @napi-rs/keyring.')
+
+
 def regenerate_sources(tag):
     with tempfile.TemporaryDirectory() as work:
         src = Path(work) / 'src'
         run(['git', 'clone', '--quiet', '--depth', '1', '--branch', tag,
              'https://github.com/%s.git' % UPSTREAM, str(src)])
+        check_password_storage(src)
         print('generating %s ...' % SOURCES)
         # --recursive: both package-lock.json (root & app/)
         # --electron-node-headers: headers for node-gyp
