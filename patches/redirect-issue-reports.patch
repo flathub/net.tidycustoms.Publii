@@ -1,0 +1,26 @@
+diff --git a/app/back-end/application-menu.js b/app/back-end/application-menu.js
+index 3496d18..b2b0f22 100644
+--- a/app/back-end/application-menu.js
++++ b/app/back-end/application-menu.js
+@@ -83,7 +83,7 @@ const EXTERNAL_LINKS = Object.freeze({
+     donate: 'https://getpublii.com/donate/',
+     github: 'https://github.com/GetPublii/Publii',
+     releaseNotes: 'https://github.com/GetPublii/Publii/releases',
+-    reportIssue: 'https://github.com/GetPublii/Publii/issues'
++    reportIssue: 'https://github.com/flathub/net.tidycustoms.Publii/issues'
+ });
+ 
+ function sanitizeMenuLabel (value, fallback = 'Site') {
+diff --git a/app/src/components/TopBarDropDown.vue b/app/src/components/TopBarDropDown.vue
+index 760e322..c1003b8 100644
+--- a/app/src/components/TopBarDropDown.vue
++++ b/app/src/components/TopBarDropDown.vue
+@@ -76,7 +76,7 @@
+             <topbar-dropdown-item
+                 :label="$t('ui.reportIssue')"
+                 :title="$t('ui.reportBugInSupportDesk')"
+-                path="https://github.com/GetPublii/Publii/discussions" />
++                path="https://github.com/flathub/net.tidycustoms.Publii/issues" />
+             <topbar-dropdown-item
+                 :label="$t('ui.githubRepository')"
+                 :title="$t('ui.publiiOnGithub')"

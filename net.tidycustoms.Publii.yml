@@ -26,18 +26,18 @@ build-options:
 cleanup:
   - /include
   - /lib/pkgconfig
+  - /lib/*.a
   - /share/man
 
 modules:
-  # libsecret... electron base app already builds libsecret, but removes
-  # /include & /lib/pkgconfig during cleanup. keytar needs them for the
-  # node-gyp build. so, version, sha256 and config-opts are taken 1:1
-  # from the base app and the cleanup is missing here on purpose.
+  # @napi-rs/keyring has no secret portal so we need to patch and route
+  # through secret-tool, reaching portal via libsecret's file backend.
   - name: libsecret
     buildsystem: meson
     config-opts:
+      - -Ddefault_library=static
+      - -Dcrypto=libgcrypt
       - -Dmanpage=false
-      - -Dcrypto=libgcrypt # secret portal is only compiled when crypto is on
       - -Dvapi=false
       - -Dgtk_doc=false
       - -Dintrospection=false
@@ -71,15 +71,16 @@ modules:
       - mkdir -p app/dist/css
       - npm run prepare-editor
 
-      # BUILD DIRECTORY: unpacked linux directory with publii own electron-builder config
+      # BUILD DIRECTORY: unpacked linux directory with publii own electron-builder config.
+      # isVerifyChecksum=false: the zip is already verified by flatpak-builder.
       - |
         . ../flatpak-node/electron-builder-arch-args.sh
-        ./node_modules/.bin/electron-builder build $ELECTRON_BUILDER_ARCH_ARGS --linux --dir --config.npmRebuild=false
+        ./node_modules/.bin/electron-builder build $ELECTRON_BUILDER_ARCH_ARGS --linux --dir --config.npmRebuild=false --config.electronDownload.isVerifyChecksum=false
 
       # INSTALL
       - cp -a dist/linux*unpacked /app/main
       - rm -f /app/main/chrome-sandbox # zypak replaces chromium sandbox
-      - rm -f /app/main/LICENSES.chromium.html # no need for 19 mb chromium license
+      - rm -f /app/main/LICENSES.chromium.html # deduplicate
       - install -Dm755 -t /app/bin/ ../publii
       - install -Dm644 ../net.tidycustoms.Publii.desktop /app/share/applications/net.tidycustoms.Publii.desktop
       - install -Dm644 ../net.tidycustoms.Publii.metainfo.xml /app/share/metainfo/net.tidycustoms.Publii.metainfo.xml
@@ -93,15 +94,27 @@ modules:
       # because generated-sources.json must be regenerated along with the tag.
       - type: git
         url: https://github.com/GetPublii/Publii.git
-        tag: v.0.47.9-build-17481
-        commit: d6d4961fcff5b1530ef583e2eac32322ea22a618
+        tag: v.0.48.3-build-17587
+        commit: 47b79cf045d650063cec74d48ef956e55cbe61cc
         dest: main
 
       # upstream creates sites/ and config/ only when the data folder is missing.
       # --filesystem=...:create makes flatpak create it first, so both are skipped
       # and publii errors
       - type: patch
-        path: create-missing-data-dirs.patch
+        path: patches/create-missing-data-dirs.patch
+        dest: main
+
+      # community package: bug reports should land with the packager first, not
+      # with upstream, who do not maintain this flatpak.
+      - type: patch
+        path: patches/redirect-issue-reports.patch
+        dest: main
+
+      # @napi-rs/keyring has no secret portal so we need to patch and route
+      # through secret-tool, reaching portal via libsecret's file backend.
+      - type: patch
+        path: patches/use-secret-portal.patch
         dest: main
 
       # PUBLII AFTERPACK-HOOK: upstream calls setuid() on the chrome sandbox.
