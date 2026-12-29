@@ -61,6 +61,12 @@
     <display_length compare="ge">1200</display_length>
   </requires>
   <releases>
+    <release version="0.48.4" date="2026-12-28">
+      <description>
+        <p>This maintenance release fixes issues with main tag filters, internal links and post-to-page conversion. It also improves FTP, SFTP and Git deployment, expands the plugin API and updates Electron to version 45. Publii now requires macOS 13 or later.</p>
+      </description>
+      <url type="details">https://getpublii.com/blog/release-048.html#hotfix-0-48-4</url>
+    </release>
     <release version="0.48.3" date="2026-11-09">
       <description>
         <p>This maintenance release fixes an issue with relative URL generation that could prevent website assets from loading correctly. It also corrects WYSIWYG editor dropdown styling, restores missing editor icons, and refines the plugin API.</p>
