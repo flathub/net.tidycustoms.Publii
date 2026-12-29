@@ -99,7 +99,7 @@ def check_password_storage(src):
 
     elsewhere = []
     for path in sorted((src / 'app').rglob('*')):
-        if path.suffix not in ('.js', '.vue') or 'node_modules' in path.parts:
+        if path.suffix not in ('.js', '.cjs', '.mjs', '.ts', '.vue') or 'node_modules' in path.parts:
             continue
         rel = path.relative_to(src)
         if rel == wrapper:
