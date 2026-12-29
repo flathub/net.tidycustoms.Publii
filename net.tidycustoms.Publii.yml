@@ -46,6 +46,11 @@ modules:
       - type: archive
         url: https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz
         sha256: 6b452e4750590a2b5617adc40026f28d2f4903de15f1250e1d1c40bfd68ed55e
+        # static build, so this version is independent of the base app's.
+        # a bump needs the credential test, the build does not cover it.
+        x-checker-data:
+          type: gnome
+          name: libsecret
 
   - name: publii
     buildsystem: simple
@@ -61,13 +66,13 @@ modules:
       # BUILD TOOLS: webpack, sass, electron-builder
       - npm install --offline
 
-      # RUNTIME DEPS: app/package.json, keytar
+      # RUNTIME DEPS: app/package.json, prebuilt native modules
       - cd app && npm install --offline
 
       # RENDERER BUNDLE: app/dist/build.js
       - npm run prod
 
-      # EDITOR ASSETS: sass, tinymce, jquery -> app/dist/vendor
+      # EDITOR ASSETS: sass, hugerte, jquery -> app/dist/vendor
       - mkdir -p app/dist/css
       - npm run prepare-editor
 
@@ -94,8 +99,8 @@ modules:
       # because generated-sources.json must be regenerated along with the tag.
       - type: git
         url: https://github.com/GetPublii/Publii.git
-        tag: v.0.48.3-build-17587
-        commit: 47b79cf045d650063cec74d48ef956e55cbe61cc
+        tag: v.0.48.4-build-17606
+        commit: 13000482c85ba0774aafbf115ca4faad60f3a51b
         dest: main
 
       # upstream creates sites/ and config/ only when the data folder is missing.

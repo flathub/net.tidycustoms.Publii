@@ -2,8 +2,7 @@ name: check for new publii version
 
 on:
   schedule:
-    # github delays scheduled runs at the top of every hour
-    - cron: '30 4 * * 1'
+    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 permissions:

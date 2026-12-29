@@ -1,0 +1,7 @@
+.flatpak-builder/
+builddir/
+repo/
+downloads/
+build.log
+run.log
+__pycache__/
