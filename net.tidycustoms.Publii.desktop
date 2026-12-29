@@ -2,7 +2,7 @@
 Type=Application
 Name=Publii
 Comment=Build and publish static websites
-Exec=publii %U
+Exec=publii
 Icon=net.tidycustoms.Publii
 Terminal=false
 StartupNotify=true
